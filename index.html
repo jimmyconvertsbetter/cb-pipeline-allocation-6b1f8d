@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Converts Better — Project 4: Sales Pipeline</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --panel: #0f172a;
+      --border: #26334d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.16);
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.12);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px 48px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+
+    .topbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill-brand {
+      background: var(--blue);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    h1 { margin: 0; font-size: 19px; font-weight: 700; }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn:hover { border-color: var(--blue); }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+    /* Simple 3-Box Summary */
+    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 720px) { .summary-grid { grid-template-columns: 1fr; } }
+    .sum-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 16px;
+    }
+    .sum-num { font-size: 24px; font-weight: 800; }
+    .sum-lbl { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+    /* On-boarder Team Workload Row */
+    .team-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .reps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 860px) { .reps-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px) { .reps-grid { grid-template-columns: 1fr; } }
+
+    .rep-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .rep-box.lightest { border-color: rgba(34, 197, 94, 0.6); }
+    .rep-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .rep-name { font-size: 14px; font-weight: 700; }
+    .badge-light {
+      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 5px;
+      background: var(--green-bg); color: #4ade80; border: 1px solid rgba(34,197,94,0.45);
+    }
+    .bar-bg { width: 100%; height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s; }
+    .rep-meta { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); flex-wrap: wrap; gap: 6px; }
+    .mini-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 5px; padding: 2px 7px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .mini-btn:hover { color: var(--text); border-color: var(--blue); }
+
+    /* 4-Column Sales Pipeline */
+    .kanban { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: start; }
+    @media (max-width: 1020px) { .kanban { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 580px) { .kanban { grid-template-columns: 1fr; } }
+
+    .col {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 260px;
+    }
+    .col.col-closed { border: 2px solid var(--blue); background: #13203b; }
+    .col-head {
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .col-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .col-title { font-size: 13.5px; font-weight: 800; }
+    .col-cnt {
+      font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: var(--panel); border: 1px solid var(--border);
+    }
+    .col-sub { font-size: 12px; color: var(--muted); }
+
+    .deal-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .deal-card.needs-ob { border-color: var(--amber); }
+    .deal-name { font-size: 14px; font-weight: 700; color: #f8fafc; }
+    .deal-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+    .deal-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tag {
+      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 5px;
+      background: var(--card); border: 1px solid var(--border); color: #cbd5e1;
+    }
+    .tag-warn { background: var(--amber-bg); border-color: rgba(245,158,11,0.5); color: #fbbf24; }
+
+    .assign-select {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .assign-select.assigned { border-color: rgba(34,197,94,0.65); color: #4ade80; }
+    .deal-foot { display: flex; justify-content: space-between; padding-top: 2px; }
+
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.68);
+      align-items: center; justify-content: center; padding: 16px; z-index: 60;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .modal input, .modal select {
+      width: 100%; background: var(--panel); border: 1px solid var(--border);
+      color: var(--text); border-radius: 8px; padding: 8px 10px; font-size: 13px; font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Header -->
+    <div class="topbar">
+      <div class="brand">
+        <span class="pill-brand">Project 4 · Sales Pipeline</span>
+        <h1>Sales Pipeline &amp; On-boarder Assignment</h1>
+      </div>
+      <div class="top-actions">
+        <button class="btn" onclick="openRepModal()">+ Add On-boarder</button>
+        <button class="btn btn-primary" onclick="openDealModal()">+ Add Sales Deal</button>
+      </div>
+    </div>
+
+    <!-- Simple 3-Box Summary -->
+    <div id="summary-row" class="summary-grid"></div>
+
+    <!-- Current On-boarder Workload -->
+    <div class="team-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <strong style="font-size:15px;">👤 Your On-boarders — Current Client Load</strong>
+        <span style="font-size:12.5px;color:var(--muted);">See how busy each On-boarder is before giving them the next closed client</span>
+      </div>
+      <div id="reps-grid" class="reps-grid"></div>
+    </div>
+
+    <!-- 4-Column Sales Pipeline -->
+    <div id="kanban" class="kanban"></div>
+  </div>
+
+  <!-- Add Deal Modal -->
+  <div id="deal-modal" class="modal-bg">
+    <div class="modal">
+      <strong style="font-size:15px;">Add Sales Deal</strong>
+      <input id="d-name" type="text" placeholder="Business Name (e.g. Summit Roofing)..." />
+      <input id="d-niche" type="text" placeholder="Type of Business (e.g. Plumber, Dentist, Auto Shop)..." />
+      <select id="d-stage">
+        <option value="call1">1. First Sales Call Booked</option>
+        <option value="followup">2. Follow-Up Sales Call</option>
+        <option value="contract">3. Waiting on Contract / Payment</option>
+        <option value="closed">4. Closed — Ready to Assign On-boarder</option>
+      </select>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <select id="d-closer">
+          <option value="Jack">Salesman: Jack</option>
+          <option value="Edward">Salesman: Edward</option>
+        </select>
+        <select id="d-locs">
+          <option value="1">1 Location</option>
+          <option value="2">2 Locations</option>
+          <option value="3">3+ Locations</option>
+        </select>
+      </div>
+      <input id="d-note" type="text" placeholder="Short note (optional)..." />
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+        <button class="btn" onclick="closeModals()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveDeal()">Add Deal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add On-boarder Modal -->
+  <div id="rep-modal" class="modal-bg">
+    <div class="modal">
+      <strong style="font-size:15px;">Add On-boarder</strong>
+      <input id="r-name" type="text" placeholder="On-boarder's Name..." />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label style="font-size:11.5px;color:var(--muted);">Current Active Clients</label>
+          <input id="r-active" type="text" value="0" />
+        </div>
+        <div>
+          <label style="font-size:11.5px;color:var(--muted);">Max Clients Cap</label>
+          <input id="r-cap" type="text" value="12" />
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+        <button class="btn" onclick="closeModals()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveRep()">Add On-boarder</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STAGES = [
+      { id: "call1", title: "1. First Sales Call Booked", sub: "Upcoming pitch calls on the sales calendar" },
+      { id: "followup", title: "2. Follow-Up Sales Call", sub: "Interested — coming back for 2nd call" },
+      { id: "contract", title: "3. Waiting on Contract / Payment", sub: "Said YES — waiting to sign & pay deposit" },
+      { id: "closed", title: "4. Closed — Assign On-boarder", sub: "Signed & paid — pick who takes them!" }
+    ];
+
+    const DEFAULT_DATA = {
+      reps: [
+        { id: "ob-1", name: "Jimmy", baseClients: 4, maxClients: 10 },
+        { id: "ob-2", name: "Ira", baseClients: 2, maxClients: 12 },
+        { id: "ob-3", name: "On-boarder #2", baseClients: 6, maxClients: 12 }
+      ],
+      deals: [
+        { id: "d1", name: "Apex Plumbing & Rooter", niche: "Plumber", stage: "closed", closer: "Jack", locs: 1, note: "Signed & paid deposit — ready for Call #1", obId: "" },
+        { id: "d2", name: "Harbor View Family Dental", niche: "Dentist", stage: "closed", closer: "Jack", locs: 2, note: "2 dental offices — assigned to Jimmy", obId: "ob-1" },
+        { id: "d3", name: "Precision Collision & Auto", niche: "Auto Body Shop", stage: "contract", closer: "Jack", locs: 1, note: "Said yes on call — signing contract tonight", obId: "" },
+        { id: "d4", name: "Serenity Med Spa", niche: "Med Spa", stage: "contract", closer: "Edward", locs: 1, note: "Payment link sent", obId: "" },
+        { id: "d5", name: "Oakridge Vet Clinic", niche: "Veterinarian", stage: "followup", closer: "Jack", locs: 2, note: "2nd call booked with business partner", obId: "" },
+        { id: "d6", name: "Blue Ridge Heating & Air", niche: "HVAC", stage: "followup", closer: "Jack", locs: 1, note: "Follow-up call Thursday", obId: "" },
+        { id: "d7", name: "Metro Spine & Chiropractic", niche: "Chiropractor", stage: "call1", closer: "Jack", locs: 1, note: "First call booked Friday", obId: "" },
+        { id: "d8", name: "Evergreen Lawn & Tree", niche: "Tree Service", stage: "call1", closer: "Edward", locs: 1, note: "First call booked Friday", obId: "" }
+      ]
+    };
+
+    const STORE_KEY = "cb_project4_simple_v2";
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+        if (raw && Array.isArray(raw.reps) && Array.isArray(raw.deals)) return raw;
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function persist() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function countRepClients(rep) {
+      const assignedHere = state.deals.filter(d => d.obId === rep.id && d.stage === "closed").length;
+      return rep.baseClients + assignedHere;
+    }
+
+    function assignOb(dealId, obId) {
+      const d = state.deals.find(x => x.id === dealId);
+      if (d) { d.obId = obId; persist(); render(); }
+    }
+
+    function moveDeal(dealId, dir) {
+      const d = state.deals.find(x => x.id === dealId);
+      if (!d) return;
+      const idx = STAGES.findIndex(s => s.id === d.stage) + dir;
+      if (idx >= 0 && idx < STAGES.length) { d.stage = STAGES[idx].id; persist(); render(); }
+    }
+
+    function removeDeal(dealId) {
+      state.deals = state.deals.filter(x => x.id !== dealId);
+      persist();
+      render();
+    }
+
+    function changeBase(repId, delta) {
+      const r = state.reps.find(x => x.id === repId);
+      if (r) { r.baseClients = Math.max(0, r.baseClients + delta); persist(); render(); }
+    }
+
+    function changeCap(repId, delta) {
+      const r = state.reps.find(x => x.id === repId);
+      if (r) { r.maxClients = Math.max(1, r.maxClients + delta); persist(); render(); }
+    }
+
+    function openDealModal() { document.getElementById("deal-modal").classList.add("open"); }
+    function openRepModal() { document.getElementById("rep-modal").classList.add("open"); }
+    function closeModals() {
+      document.getElementById("deal-modal").classList.remove("open");
+      document.getElementById("rep-modal").classList.remove("open");
+    }
+
+    function saveDeal() {
+      const name = document.getElementById("d-name").value.trim();
+      if (!name) return;
+      state.deals.unshift({
+        id: "d-" + Date.now(),
+        name,
+        niche: document.getElementById("d-niche").value.trim() || "Local Business",
+        stage: document.getElementById("d-stage").value,
+        closer: document.getElementById("d-closer").value,
+        locs: parseInt(document.getElementById("d-locs").value, 10) || 1,
+        note: document.getElementById("d-note").value.trim(),
+        obId: ""
+      });
+      document.getElementById("d-name").value = "";
+      document.getElementById("d-niche").value = "";
+      document.getElementById("d-note").value = "";
+      closeModals();
+      persist();
+      render();
+    }
+
+    function saveRep() {
+      const name = document.getElementById("r-name").value.trim();
+      if (!name) return;
+      state.reps.push({
+        id: "ob-" + Date.now(),
+        name,
+        baseClients: parseInt(document.getElementById("r-active").value, 10) || 0,
+        maxClients: parseInt(document.getElementById("r-cap").value, 10) || 12
+      });
+      document.getElementById("r-name").value = "";
+      closeModals();
+      persist();
+      render();
+    }
+
+    function render() {
+      // Find On-boarder with lightest load
+      let lightestId = null;
+      let lowestPct = Infinity;
+      state.reps.forEach(r => {
+        const cur = countRepClients(r);
+        const pct = cur / Math.max(1, r.maxClients);
+        if (cur < r.maxClients && pct < lowestPct) { lowestPct = pct; lightestId = r.id; }
+      });
+
+      const unassignedClosed = state.deals.filter(d => d.stage === "closed" && !d.obId).length;
+      const almostClosed = state.deals.filter(d => d.stage === "contract").length;
+
+      document.getElementById("summary-row").innerHTML = `
+        <div class="sum-box" style="border-color:${unassignedClosed > 0 ? "var(--amber)" : "var(--green)"};">
+          <div class="sum-num" style="color:${unassignedClosed > 0 ? "#fbbf24" : "#4ade80"};">${unassignedClosed}</div>
+          <div class="sum-lbl">Closed deals waiting for an On-boarder</div>
+        </div>
+        <div class="sum-box">
+          <div class="sum-num" style="color:#60a5fa;">${almostClosed}</div>
+          <div class="sum-lbl">Deals waiting on contract / payment (coming next)</div>
+        </div>
+        <div class="sum-box">
+          <div class="sum-num">${state.deals.length}</div>
+          <div class="sum-lbl">Total deals in the Sales Pipeline</div>
+        </div>
+      `;
+
+      document.getElementById("reps-grid").innerHTML = state.reps.map(r => {
+        const cur = countRepClients(r);
+        const pct = Math.min(100, Math.round((cur / Math.max(1, r.maxClients)) * 100));
+        const barColor = pct >= 90 ? "var(--red)" : pct >= 70 ? "var(--amber)" : "var(--green)";
+        const isLightest = r.id === lightestId;
+
+        return `
+          <div class="rep-box ${isLightest ? "lightest" : ""}">
+            <div class="rep-top">
+              <span class="rep-name">${esc(r.name)}</span>
+              ${isLightest ? `<span class="badge-light">★ Most Free Space</span>` : ""}
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill" style="width:${pct}%;background:${barColor};"></div>
+            </div>
+            <div class="rep-meta">
+              <span>Active Clients: <strong style="color:var(--text);">${cur} of ${r.maxClients}</strong></span>
+              <div>
+                <button class="mini-btn" onclick="changeBase('${r.id}', -1)" title="Remove 1 active client">-1</button>
+                <button class="mini-btn" onclick="changeBase('${r.id}', 1)" title="Add 1 active client">+1</button>
+                <span style="margin-left:4px;">Max:</span>
+                <button class="mini-btn" onclick="changeCap('${r.id}', -1)">-</button>
+                <button class="mini-btn" onclick="changeCap('${r.id}', 1)">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("kanban").innerHTML = STAGES.map((st, sIdx) => {
+        const list = state.deals.filter(d => d.stage === st.id);
+        return `
+          <div class="col ${st.id === "closed" ? "col-closed" : ""}">
+            <div class="col-head">
+              <div class="col-top">
+                <span class="col-title">${st.title}</span>
+                <span class="col-cnt">${list.length}</span>
+              </div>
+              <div class="col-sub">${st.sub}</div>
+            </div>
+
+            ${list.map(d => {
+              const needsOb = d.stage === "closed" && !d.obId;
+              return `
+                <div class="deal-card ${needsOb ? "needs-ob" : ""}">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+                    <div>
+                      <div class="deal-name">${esc(d.name)}</div>
+                      <div class="deal-sub">${esc(d.niche)}</div>
+                    </div>
+                    <button class="mini-btn" onclick="removeDeal('${d.id}')" title="Delete">✕</button>
+                  </div>
+
+                  <div class="deal-tags">
+                    <span class="tag">Salesman: ${esc(d.closer)}</span>
+                    ${d.locs > 1 ? `<span class="tag tag-warn">${d.locs} Locations</span>` : `<span class="tag">1 Location</span>`}
+                    ${needsOb ? `<span class="tag tag-warn">Needs On-boarder</span>` : ""}
+                  </div>
+
+                  ${d.note ? `<div style="font-size:12px;color:#cbd5e1;">${esc(d.note)}</div>` : ""}
+
+                  <select class="assign-select ${d.obId ? "assigned" : ""}" onchange="assignOb('${d.id}', this.value)">
+                    <option value="">Assign On-boarder: None yet</option>
+                    ${state.reps.map(r => `
+                      <option value="${r.id}" ${d.obId === r.id ? "selected" : ""}>
+                        On-boarder: ${esc(r.name)} (${countRepClients(r)}/${r.maxClients} clients)
+                      </option>
+                    `).join("")}
+                  </select>
+
+                  <div class="deal-foot">
+                    <button class="mini-btn" onclick="moveDeal('${d.id}', -1)" ${sIdx === 0 ? "disabled style='opacity:0.3;'" : ""}>← Back</button>
+                    <button class="mini-btn" onclick="moveDeal('${d.id}', 1)" ${sIdx === STAGES.length - 1 ? "disabled style='opacity:0.3;'" : ""}>Forward →</button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }).join("");
+    }
+
+    render();
+  </script>
+</body>
+</html>
